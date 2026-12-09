@@ -2,8 +2,13 @@ name: Spiddal Weather Update
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      recovery:
+        type: boolean
+        default: false
   schedule:
-    - cron: '15 6,12,18 * * *'
+    - cron: '47 4,10,16,22 * * *'
 
 permissions:
   contents: write
@@ -11,6 +16,10 @@ permissions:
 jobs:
   update-weather:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: weather-publication-${{ github.ref }}
+      cancel-in-progress: false
 
     steps:
       - name: Download repository files
@@ -21,19 +30,44 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Check latest published data under publication lock
+        id: freshness
+        env:
+          RECOVERY: ${{ inputs.recovery }}
+        run: |
+          git pull --ff-only origin "${GITHUB_REF_NAME}"
+          if [ "$RECOVERY" = true ] && python monitor_weather.py; then
+            echo 'collect=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'collect=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install requirements
+        if: steps.freshness.outputs.collect == 'true'
         run: pip install -r requirements.txt
 
       - name: Generate weather forecast
+        if: steps.freshness.outputs.collect == 'true'
         run: python forecast.py
 
       - name: Generate ensemble analysis
+        if: steps.freshness.outputs.collect == 'true'
         run: python ensemble_analysis.py
 
+      - name: Validate new forecast before publication
+        if: steps.freshness.outputs.collect == 'true'
+        run: python monitor_weather.py
+
       - name: Save updated forecast
+        if: steps.freshness.outputs.collect == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html data/latest.json data/ensemble_latest.json
           git diff --cached --quiet || git commit -m "Update weather forecast"
           git push
+      - name: Verify published forecast
+        run: |
+          git fetch origin "${GITHUB_REF_NAME}"
+          git diff --exit-code FETCH_HEAD -- data/latest.json data/ensemble_latest.json
+          python monitor_weather.py
