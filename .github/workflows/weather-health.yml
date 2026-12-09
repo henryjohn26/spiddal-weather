@@ -1,19 +1,12 @@
 name: Spiddal Weather Health Monitor
 on:
   schedule:
-    - cron: '0 10,16,22 * * *'
+    - cron: '23 0,3,6,9,12,15,18,21 * * *'
   workflow_dispatch:
-  push:
-    branches: [reliability-monitoring]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Verify forecast freshness and model coverage
-        run: python monitor_weather.py
+  verify-and-recover:
+    uses: ./.github/workflows/weather.yml
+    with:
+      recovery: true
