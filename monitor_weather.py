@@ -3,7 +3,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-MAX_AGE_HOURS = 8
+MAX_AGE_HOURS = 4
 EXPECTED_OPERATIONAL = 11
 EXPECTED_ENSEMBLES = 7
 
