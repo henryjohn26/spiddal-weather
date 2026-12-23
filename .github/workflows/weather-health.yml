@@ -1,19 +1,57 @@
 name: Spiddal Weather Health Monitor
 on:
   schedule:
-    - cron: '0 10,16,22 * * *'
+    - cron: '43 */2 * * *'
   workflow_dispatch:
   push:
-    branches: [reliability-monitoring]
+    branches: [reliability-monitoring, freshness-recovery-dec23]
+
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      needs_recovery: ${{ steps.decision.outputs.needs_recovery }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Run existing and new tests on test branch
+        if: github.ref == 'refs/heads/freshness-recovery-dec23'
+        run: |
+          pip install -r requirements.txt
+          python -m unittest discover -v
+      - name: Simulate stale data on test branch only
+        if: github.ref == 'refs/heads/freshness-recovery-dec23'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in (Path("data/latest.json"), Path("data/ensemble_latest.json")):
+              data = json.loads(path.read_text())
+              data["retrieved_utc"] = "2000-01-01T00:00:00+00:00"
+              path.write_text(json.dumps(data))
+          PY
       - name: Verify forecast freshness and model coverage
+        id: check
+        continue-on-error: true
         run: python monitor_weather.py
+      - name: Decide whether recovery is required
+        id: decision
+        run: |
+          echo "needs_recovery=${{ steps.check.outcome == 'failure' }}" >> "$GITHUB_OUTPUT"
+      - name: Require simulated staleness to trigger recovery
+        if: github.ref == 'refs/heads/freshness-recovery-dec23' && steps.check.outcome != 'failure'
+        run: exit 1
+
+  recover:
+    needs: verify
+    if: needs.verify.outputs.needs_recovery == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/weather.yml
