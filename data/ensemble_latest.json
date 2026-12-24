@@ -1,5 +1,5 @@
 {
-  "retrieved_utc": "2026-12-24T00:50:03.589784+00:00",
+  "retrieved_utc": "2026-12-24T01:29:29.374179+00:00",
   "source": "Open-Meteo ensemble API",
   "latitude": 53.25,
   "longitude": -9.3,
@@ -38095,14 +38095,14 @@
         {
           "time": "2026-12-29T03:00",
           "precipitation": {
-            "valid_members": 0,
+            "valid_members": 2,
             "probabilities": null,
             "p10": null,
             "median": null,
             "p90": null
           },
           "wind_gusts_10m": {
-            "valid_members": 0,
+            "valid_members": 2,
             "probabilities": null,
             "p10": null,
             "median": null,
@@ -39002,7 +39002,7 @@
       "model_modified_utc": "2026-12-23T23:13:24+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 12.83
+      "age_hours": 13.49
     },
     "GFS GEFS": {
       "metadata_identifier": "ncep_gefs025",
@@ -39013,7 +39013,7 @@
       "model_modified_utc": "2026-12-23T23:46:42+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 6.83
+      "age_hours": 7.49
     },
     "ICON Europe": {
       "metadata_identifier": "dwd_icon_eu_eps_native",
@@ -39024,7 +39024,7 @@
       "model_modified_utc": "2026-12-23T21:24:44+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 6.83
+      "age_hours": 7.49
     },
     "ICON Global": {
       "metadata_identifier": "dwd_icon_global_eps_native",
@@ -39035,7 +39035,7 @@
       "model_modified_utc": "2026-12-23T15:56:43+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 12.83
+      "age_hours": 13.49
     },
     "GEM GEPS": {
       "metadata_identifier": "cmc_gem_geps",
@@ -39046,7 +39046,7 @@
       "model_modified_utc": "2026-12-23T18:33:50+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 12.83
+      "age_hours": 13.49
     },
     "UKMO Global": {
       "metadata_identifier": "ukmo_global_ensemble_20km",
@@ -39057,18 +39057,18 @@
       "model_modified_utc": "2026-12-23T20:15:54+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 12.83
+      "age_hours": 13.49
     },
     "UKMO UK": {
       "metadata_identifier": "ukmo_uk_ensemble_2km",
       "source": "Open-Meteo model metadata",
       "run_identification": "provider_reported_latest_not_forecast_response_verified",
-      "model_run_utc": "2026-12-23T20:00:00+00:00",
-      "model_available_utc": "2026-12-24T00:02:22+00:00",
-      "model_modified_utc": "2026-12-24T00:02:22+00:00",
+      "model_run_utc": "2026-12-23T21:00:00+00:00",
+      "model_available_utc": "2026-12-24T01:02:23+00:00",
+      "model_modified_utc": "2026-12-24T01:02:23+00:00",
       "run_time_verified": false,
       "status": "provider_reported_current",
-      "age_hours": 4.83
+      "age_hours": 4.49
     }
   }
 }
